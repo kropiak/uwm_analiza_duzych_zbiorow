@@ -5,7 +5,7 @@
 W tym laboratorium przechodzimy od przetwarzania plików (`DataFrame` i `Parquet` z Lab 6) do budowy **nowoczesnej hurtowni danych typu Lakehouse** w oparciu o **Apache Spark 4.1** oraz **Delta Lake 4.4**.
 
 Temat jest podzielony na dwa kolejne spotkania:
-* **Lab 7 (część 1):** Spark SQL, ograniczenia „surowego” formatu Parquet (*Data Swamp*), transakcje ACID i anatomia `_delta_log`, operacje DML (`UPDATE`, `DELETE`, `MERGE INTO`), *Time Travel* i `RESTORE`, *Schema Enforcement / Evolution* oraz budowa warstw **Bronze $\rightarrow$ Silver** w architekturze medalionowej.
+* **Lab 7 (część 1):** Spark SQL, ograniczenia „surowego” formatu Parquet (*Data Swamp*), transakcje ACID i anatomia `_delta_log`, operacje DML (`UPDATE`, `DELETE`, `MERGE INTO`), *Time Travel* i `RESTORE`, *Schema Enforcement / Evolution* oraz budowa warstw **Bronze -> Silver** w architekturze medalionowej.
 * **Lab 8 (część 2 – kolejne zajęcia):** modelowanie wymiarowe (*Star Schema*), *Slowly Changing Dimensions Type 2* (`SCD2`), warstwa analityczna **Gold**, optymalizacja fizyczna (`OPTIMIZE`, *Liquid Clustering* `CLUSTER BY`, `VACUUM`) oraz lekka konsumpcja danych przez **DuckDB**.
 
 ---
@@ -19,7 +19,7 @@ Temat jest podzielony na dwa kolejne spotkania:
 
 ### Scenariusz 1 (Rekomendowany): GitHub Codespaces
 
-1. Na stronie głównej repozytorium na GitHubie kliknij zielony przycisk **`<> Code`** $\rightarrow$ zakładka **`Codespaces`** $\rightarrow$ **`Create codespace on ...`** (domyślnie uruchamia konfigurację z `.devcontainer/devcontainer.json`).
+1. Na stronie głównej repozytorium na GitHubie kliknij zielony przycisk **`<> Code`** -> zakładka **`Codespaces`** -> **`Create codespace on ...`** (domyślnie uruchamia konfigurację z `.devcontainer/devcontainer.json`).
 2. Po załadowaniu środowiska w przeglądarce otwórz plik **`lab_07/01_delta_lakehouse_medallion.ipynb`** bezpośrednio w edytorze VS Code (wybierz kernel Python 3.11) **lub** uruchom klasyczny JupyterLab w terminalu Codespace:
    ```bash
    jupyter lab --ip=0.0.0.0 --port=8888 --no-browser
