@@ -7,15 +7,24 @@ RUN set -ex; \
     apt-get install -y --no-install-recommends python3 python3-pip python3-venv; \
     rm -rf /var/lib/apt/lists/*
 
-RUN mkdir -p /home/spark /opt/spark/work-dir; \
-    chown -R spark:spark /home/spark /opt/spark/work-dir
+RUN mkdir -p /home/spark /opt/spark/work-dir /opt/venv; \
+    usermod -d /home/spark spark; \
+    chown -R spark:spark /home/spark /opt/spark/work-dir /opt/venv
 
 USER spark
 WORKDIR /opt/spark/work-dir/lab_07
 
-ENV PATH="/home/spark/.local/bin:${PATH}"
-COPY requirements_delta.txt /tmp/requirements_delta.txt
-RUN pip3 install --no-cache-dir --user -r /tmp/requirements_delta.txt
+ENV HOME=/home/spark
+ENV VIRTUAL_ENV=/opt/venv
+ENV PATH="${VIRTUAL_ENV}/bin:${PATH}"
+ENV PYSPARK_PYTHON="${VIRTUAL_ENV}/bin/python"
+ENV PYSPARK_DRIVER_PYTHON="${VIRTUAL_ENV}/bin/python"
+
+COPY --chown=spark:spark requirements_delta.txt /tmp/requirements_delta.txt
+RUN python3 -m venv "${VIRTUAL_ENV}" \
+    && "${VIRTUAL_ENV}/bin/pip" install --no-cache-dir --upgrade pip \
+    && "${VIRTUAL_ENV}/bin/pip" install --no-cache-dir -r /tmp/requirements_delta.txt \
+    && rm -f /tmp/requirements_delta.txt
 
 # Pre-caching JAR-ów Delta Lake 4.4.1 w ~/.ivy2*
 RUN python3 -c "from pyspark.sql import SparkSession; \

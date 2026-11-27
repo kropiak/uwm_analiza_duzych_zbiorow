@@ -72,4 +72,3 @@ Po uruchomieniu sesji `SparkSession` możesz obserwować plany zapytań, zadania
 
 * Notatnik główny: **[01_delta_lakehouse_medallion.ipynb](01_delta_lakehouse_medallion.ipynb)**
 * Generator danych e-commerce: **[ecommerce_data_gen.py](ecommerce_data_gen.py)**
-* Archiwum poprzedniej wersji laboratorium (Hive): [`__old/`](__old/)
