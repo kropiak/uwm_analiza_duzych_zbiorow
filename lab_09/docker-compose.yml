@@ -1,0 +1,91 @@
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: kafka-lab9
+    hostname: kafka
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+    networks:
+      - streaming-net
+
+  kafka-ui:
+    image: kafbat/kafka-ui:latest
+    container_name: kafka-ui-lab9
+    ports:
+      - "8080:8080"
+    environment:
+      DYNAMIC_CONFIG_ENABLED: "true"
+      KAFKA_CLUSTERS_0_NAME: lab09-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    depends_on:
+      kafka:
+        condition: service_healthy
+    networks:
+      - streaming-net
+
+  order-producer:
+    build:
+      context: .
+      dockerfile: Dockerfile.producer
+    image: order-producer-lab9:latest
+    container_name: order-producer-lab9
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: orders_stream
+      STREAM_RATE: "2.0"
+      ANOMALY_RATE: "0.08"
+      LATE_RATE: "0.10"
+      PARTITIONS: "3"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - streaming-net
+
+  spark-streaming-lab9:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: spark-streaming-lab9:4.1.4
+    container_name: spark-streaming-lab9
+    tty: true
+    stdin_open: true
+    ports:
+      - "8888:8888"   # Jupyter Lab
+      - "4040:4040"   # Spark Web UI
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    volumes:
+      - ..:/opt/spark/work-dir
+    working_dir: /opt/spark/work-dir/lab_09
+    depends_on:
+      kafka:
+        condition: service_healthy
+    networks:
+      - streaming-net
+
+networks:
+  streaming-net:
+    driver: bridge
